@@ -1,0 +1,134 @@
+@page "/login"
+@using MudBlazor
+@inject NavigationManager Navigation
+@inject IAuthService AuthService
+@inject CustomAuthStateProvider CustomAuthStateProvider
+@inject IJSRuntime JSRuntime
+@inject AuthenticationStateProvider AuthStateProvider
+@using Weather_App_Frontend.Models
+@inject UnsplashService UnsplashService
+
+
+
+<div>
+    <MudContainer MaxWidth="MaxWidth.Small">
+        <MudPaper Elevation="3" Class="pa-8 glass-card" Style="border-radius: 24px;">
+            <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6">Login</MudText>
+
+            <MudTextField Label="Email"
+                          @bind-Value="LoginModel.Email"
+                          Variant="Variant.Outlined"
+                          Class="mb-4 styled-input"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@Icons.Material.Filled.Email"
+                          IconSize="Size.Medium"
+                          FullWidth="true" />
+
+            <MudTextField Label="Password"
+                          @bind-Value="LoginModel.Password"
+                          InputType="InputType.Password"
+                          Variant="Variant.Outlined"
+                          Class="mb-6 styled-input"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@Icons.Material.Filled.Visibility"
+                          IconSize="Size.Medium"
+                          FullWidth="true"
+                          @onkeyup="HandleKeyUp" />
+
+
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       Class="styled-button"
+                       OnClick="HandleLogin"
+                       StartIcon="@Icons.Material.Filled.Login">
+                Login
+            </MudButton>
+
+
+
+
+            <MudText Typo="Typo.body2" Align="Align.Center">
+                Don't have an account? <MudLink Href="/register">Register here</MudLink>
+            </MudText>
+
+            @if (!string.IsNullOrEmpty(Message))
+            {
+                <MudAlert Severity="@(_isSuccess? Severity.Success: Severity.Error)" Class="mt-4">@Message</MudAlert>
+            }
+        </MudPaper>
+    </MudContainer>
+    <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url('@backgroundImageUrl');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;">
+    </div>
+
+</div>
+
+@code {
+    private LoginModel LoginModel = new LoginModel();
+    private string Message { get; set; } = string.Empty;
+    private bool _isSuccess = false;
+
+    private async Task HandleLogin()
+    {
+        Message = string.Empty;
+        _isSuccess = false;
+
+        await JSRuntime.InvokeVoidAsync("console.log", "Login process started...");
+
+        var isSuccess = await AuthService.Login(LoginModel.Email, LoginModel.Password);
+        await JSRuntime.InvokeVoidAsync("console.log", "AuthService.Login result:", isSuccess);
+
+        if (isSuccess)
+        {
+            var token = await AuthService.GetTokenAsync();
+            await JSRuntime.InvokeVoidAsync("console.log", "Token retrieved from localStorage:", token);
+
+            if (!string.IsNullOrEmpty(token))
+            {
+                CustomAuthStateProvider.NotifyUserAuthentication(token);
+                await JSRuntime.InvokeVoidAsync("console.log", "NotifyUserAuthentication called. Waiting for state update...");
+
+                await AuthStateProvider.GetAuthenticationStateAsync();
+                await JSRuntime.InvokeVoidAsync("console.log", "Authentication state resolved.");
+
+                Message = "Login successful!";
+                _isSuccess = true;
+
+                await JSRuntime.InvokeVoidAsync("console.log", "Navigating to home page...");
+                Navigation.NavigateTo("/weather");
+            }
+            else
+            {
+                Message = "Login failed. Token not retrieved.";
+                _isSuccess = false;
+                await JSRuntime.InvokeVoidAsync("console.log", "Login failed: Token not retrieved from localStorage.");
+            }
+        }
+        else
+        {
+            Message = "Login failed. Please check your credentials.";
+            _isSuccess = false;
+            await JSRuntime.InvokeVoidAsync("console.log", "Login failed: AuthService.Login returned false.");
+        }
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await HandleLogin();
+        }
+    }
+
+
+    private string backgroundImageUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        backgroundImageUrl = await UnsplashService.GetRandomWeatherImageUrl()
+                               ?? "https://source.unsplash.com/1600x900/?weather"; // fallback
+    }
+}

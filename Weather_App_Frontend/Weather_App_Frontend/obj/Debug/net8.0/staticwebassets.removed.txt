@@ -1,0 +1,6 @@
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\cloudy.mp4
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\mist.mp4
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\rain.mp4
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\rain_cloudy.mp4
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\snow.mp4
+D:\Project_VV\Weather_App_Frontend\Weather_App_Frontend\wwwroot\videos\storm.mp4

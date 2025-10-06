@@ -1,0 +1,152 @@
+@page "/dashboard"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Weather_App_Frontend.Services
+@using Weather_App_Frontend.Models
+@attribute [Authorize]
+@inject WeatherService WeatherService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <MudGrid>
+        <!-- Weather Overview Card -->
+        <MudItem xs="12" md="6" lg="4">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack>
+                    <MudText Typo="Typo.h6">Current Weather</MudText>
+                    <MudDivider Class="my-2" />
+                    @if (currentWeather != null)
+                    {
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudStack>
+                                <MudText Typo="Typo.h3">@currentWeather.Temp°C</MudText>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@currentWeather.Description</MudText>
+                            </MudStack>
+                            <MudIcon Icon="@GetWeatherIcon(currentWeather.Icon)" Size="Size.Large" Color="Color.Warning" />
+                        </MudStack>
+                    }
+                    else
+                    {
+                        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Location Card -->
+        <MudItem xs="12" md="6" lg="4">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack>
+                    <MudText Typo="Typo.h6">Location</MudText>
+                    <MudDivider Class="my-2" />
+                    @if (currentWeather != null)
+                    {
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudStack>
+                                <MudText Typo="Typo.h5">@currentWeather.City</MudText>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@currentWeather.Country</MudText>
+                            </MudStack>
+                            <MudIcon Icon="@Icons.Material.Filled.LocationOn" Size="Size.Large" Color="Color.Error" />
+                        </MudStack>
+                    }
+                    else
+                    {
+                        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Weather Details Card -->
+        <MudItem xs="12">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack>
+                    <MudText Typo="Typo.h6">Weather Details</MudText>
+                    <MudDivider Class="my-2" />
+                    @if (currentWeather != null)
+                    {
+                        <MudGrid>
+                            <MudItem xs="6" sm="3">
+                                <MudStack AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@Icons.Material.Filled.WaterDrop" Color="Color.Info" />
+                                    <MudText Typo="Typo.body2">Humidity</MudText>
+                                    <MudText Typo="Typo.h6">@currentWeather.Humidity%</MudText>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="6" sm="3">
+                                <MudStack AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@Icons.Material.Filled.Air" Color="Color.Secondary" />
+                                    <MudText Typo="Typo.body2">Wind Speed</MudText>
+                                    <MudText Typo="Typo.h6">@currentWeather.WindSpeed km/h</MudText>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="6" sm="3">
+                                <MudStack AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@Icons.Material.Filled.Explore" Color="Color.Primary" />
+                                    <MudText Typo="Typo.body2">Wind Direction</MudText>
+                                    <MudText Typo="Typo.h6">@currentWeather.WindDirection</MudText>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="6" sm="3">
+                                <MudStack AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@Icons.Material.Filled.WbSunny" Color="Color.Warning" />
+                                    <MudText Typo="Typo.body2">Sunrise</MudText>
+                                    <MudText Typo="Typo.h6">@currentWeather.Sunrise.ToString("HH:mm")</MudText>
+                                </MudStack>
+                            </MudItem>
+                        </MudGrid>
+                    }
+                    else
+                    {
+                        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private WeatherData currentWeather;
+    private string defaultCity = "London"; // You can change this or get it from user settings
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadWeatherData();
+    }
+
+    private async Task LoadWeatherData()
+    {
+        try
+        {
+            currentWeather = await WeatherService.GetCurrentWeatherAsync(defaultCity);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading weather data: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private string GetWeatherIcon(string iconCode)
+    {
+        return iconCode switch
+        {
+            "01d" => Icons.Material.Filled.WbSunny,
+            "01n" => Icons.Material.Filled.NightlightRound,
+            "02d" or "02n" => Icons.Material.Filled.Cloud,
+            "03d" or "03n" => Icons.Material.Filled.Cloud,
+            "04d" or "04n" => Icons.Material.Filled.Cloud,
+            "09d" or "09n" => Icons.Material.Filled.WaterDrop,
+            "10d" or "10n" => Icons.Material.Filled.WaterDrop,
+            "11d" or "11n" => Icons.Material.Filled.Thunderstorm,
+            "13d" or "13n" => Icons.Material.Filled.AcUnit,
+            "50d" or "50n" => Icons.Material.Filled.Cloud,
+            _ => Icons.Material.Filled.WbSunny
+        };
+    }
+} 
+
+
+
+
+

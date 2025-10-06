@@ -1,0 +1,98 @@
+@page "/register"
+@using MudBlazor
+@inject NavigationManager NavigationManager
+@inject IAuthService AuthService
+@using Weather_App_Frontend.Models
+@inject UnsplashService UnsplashService
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Elevation="3" Class="pa-8 glass-card-inner" Style="border-radius: 24px;">
+        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6">Register</MudText>
+
+        <!-- Username input -->
+        <MudTextField Label="Username"
+                      @bind-Value="RegisterModel.Username"
+                      Variant="Variant.Outlined"
+                      Class="mb-4 styled-input"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@Icons.Material.Filled.Person"
+                      IconSize="Size.Medium"
+                      FullWidth="true" />
+
+        <!-- Email input -->
+        <MudTextField Label="Email"
+                      @bind-Value="RegisterModel.Email"
+                      Variant="Variant.Outlined"
+                      Class="mb-4 styled-input"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@Icons.Material.Filled.Email"
+                      IconSize="Size.Medium"
+                      FullWidth="true" />
+
+        <!-- Password input -->
+        <MudTextField Label="Password"
+                      @bind-Value="RegisterModel.Password"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      Class="mb-6 styled-input"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@Icons.Material.Filled.Lock"
+                      IconSize="Size.Medium"
+                      FullWidth="true" />
+
+        <!-- Register button -->
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Class="styled-button mb-4"
+                   OnClick="HandleRegistration"
+                   StartIcon="@Icons.Material.Filled.HowToReg">
+            Register
+        </MudButton>
+
+        <!-- Navigation -->
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            Already have an account? <MudLink Href="/login">Login here</MudLink>
+        </MudText>
+
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <MudAlert Severity="@(_isSuccess? Severity.Success: Severity.Error)" Class="mt-4">@Message</MudAlert>
+        }
+    </MudPaper>
+</MudContainer>
+
+<!-- Background Image -->
+<div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url('@backgroundImageUrl');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;">
+</div>
+
+@code {
+    private RegisterModel RegisterModel = new RegisterModel();
+    private string Message { get; set; } = string.Empty;
+    private bool _isSuccess = false;
+
+    private async Task HandleRegistration()
+    {
+        var isSuccess = await AuthService.Register(RegisterModel.Username, RegisterModel.Email, RegisterModel.Password);
+        if (isSuccess)
+        {
+            Message = "Registration successful! You can now log in.";
+            NavigationManager.NavigateTo("/login");
+        }
+        else
+        {
+            Message = "Registration failed. Please try again.";
+        }
+    }
+
+    private string backgroundImageUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        backgroundImageUrl = await UnsplashService.GetRandomWeatherImageUrl()
+                               ?? "https://source.unsplash.com/1600x900/?weather";
+    }
+}

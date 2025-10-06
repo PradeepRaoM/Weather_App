@@ -1,0 +1,506 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Project_VV\\Weather_App_Backend\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\supabaseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\supabaseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\usermodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\usermodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\avatarcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\avatarcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\avatarrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\avatarrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\weatherdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\weatherdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\userresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\userresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\userrecord.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\userrecord.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\uploadavatarrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\uploadavatarrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\recentcity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\recentcity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\loginrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\loginrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\favoritecity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\favoritecity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\weathercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\weathercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\weather_app_backend.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:weather_app_backend.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\mongodbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\mongodbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\usercitycontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\usercitycontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\cityimagecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\cityimagecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\models\\weatherforecast.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:models\\weatherforecast.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\favoritecityservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\favoritecityservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\weatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\weatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\recentcityservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\recentcityservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\mapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\mapcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\controllers\\recommendationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:controllers\\recommendationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\weathermapservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\weathermapservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\unsplashservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\unsplashservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|d:\\project_vv\\weather_app_backend\\service\\recommendationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91479D76-C6AD-44C8-994B-B5A14D57462B}|Weather_App_Backend.csproj|solutionrelative:service\\recommendationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAFAAAAAAAAAAAAAmwF4AAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-12T06:31:59.257Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SupabaseService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\SupabaseService.cs",
+              "RelativeDocumentMoniker": "Service\\SupabaseService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\SupabaseService.cs",
+              "RelativeToolTip": "Service\\SupabaseService.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAA0AAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T06:53:25.427Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "AvatarController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\AvatarController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AvatarController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\AvatarController.cs",
+              "RelativeToolTip": "Controllers\\AvatarController.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAswCQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-21T16:06:07.472Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AuthService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\AuthService.cs",
+              "RelativeDocumentMoniker": "Service\\AuthService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\AuthService.cs",
+              "RelativeToolTip": "Service\\AuthService.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAIwGYAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-22T07:24:11.671Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "WeatherData.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\WeatherData.cs",
+              "RelativeDocumentMoniker": "Models\\WeatherData.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\WeatherData.cs",
+              "RelativeToolTip": "Models\\WeatherData.cs",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAIwGoAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-12T05:53:31.401Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "AvatarRequest.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\AvatarRequest.cs",
+              "RelativeDocumentMoniker": "Models\\AvatarRequest.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\AvatarRequest.cs",
+              "RelativeToolTip": "Models\\AvatarRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-22T08:14:53.492Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-06-12T06:35:43.187Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "UserResponse.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserResponse.cs",
+              "RelativeDocumentMoniker": "Models\\UserResponse.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserResponse.cs",
+              "RelativeToolTip": "Models\\UserResponse.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-16T10:21:55.773Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "UserRecord.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserRecord.cs",
+              "RelativeDocumentMoniker": "Models\\UserRecord.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserRecord.cs",
+              "RelativeToolTip": "Models\\UserRecord.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-16T11:31:11.034Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Controllers\\AuthController.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAIAwwDQAAABEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-22T07:24:21.47Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "UserModel.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserModel.cs",
+              "RelativeDocumentMoniker": "Models\\UserModel.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\UserModel.cs",
+              "RelativeToolTip": "Models\\UserModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvxYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T07:14:53.093Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "UploadAvatarRequest.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\UploadAvatarRequest.cs",
+              "RelativeDocumentMoniker": "Models\\UploadAvatarRequest.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\UploadAvatarRequest.cs",
+              "RelativeToolTip": "Models\\UploadAvatarRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-21T16:25:15.457Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "RegisterRequest.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\RegisterRequest.cs",
+              "RelativeDocumentMoniker": "Models\\RegisterRequest.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\RegisterRequest.cs",
+              "RelativeToolTip": "Models\\RegisterRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-16T10:15:22.16Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "RecentCity.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\RecentCity.cs",
+              "RelativeDocumentMoniker": "Models\\RecentCity.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\RecentCity.cs",
+              "RelativeToolTip": "Models\\RecentCity.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T04:33:00.239Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "LoginRequest.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\LoginRequest.cs",
+              "RelativeDocumentMoniker": "Models\\LoginRequest.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\LoginRequest.cs",
+              "RelativeToolTip": "Models\\LoginRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-16T10:15:40.112Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "FavoriteCity.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\FavoriteCity.cs",
+              "RelativeDocumentMoniker": "Models\\FavoriteCity.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\FavoriteCity.cs",
+              "RelativeToolTip": "Models\\FavoriteCity.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T04:32:26.254Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "WeatherController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\WeatherController.cs",
+              "RelativeDocumentMoniker": "Controllers\\WeatherController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\WeatherController.cs",
+              "RelativeToolTip": "Controllers\\WeatherController.cs",
+              "ViewState": "AgIAAFAAAAAAAAAAAAAqwGkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-12T06:03:54.051Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Weather_App_Backend.csproj",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Weather_App_Backend.csproj",
+              "RelativeDocumentMoniker": "Weather_App_Backend.csproj",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Weather_App_Backend.csproj",
+              "RelativeToolTip": "Weather_App_Backend.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-06-13T10:33:02.779Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "MongoDbContext.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\MongoDbContext.cs",
+              "RelativeDocumentMoniker": "Service\\MongoDbContext.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\MongoDbContext.cs",
+              "RelativeToolTip": "Service\\MongoDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T09:25:12.968Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "UserCityController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\UserCityController.cs",
+              "RelativeDocumentMoniker": "Controllers\\UserCityController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\UserCityController.cs",
+              "RelativeToolTip": "Controllers\\UserCityController.cs",
+              "ViewState": "AgIAAFoAAAAAAAAAAAAYwHcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T04:34:39.867Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "WeatherForecast.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Models\\WeatherForecast.cs",
+              "RelativeDocumentMoniker": "Models\\WeatherForecast.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Models\\WeatherForecast.cs",
+              "RelativeToolTip": "Models\\WeatherForecast.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T07:52:56.096Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "CityImageController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\CityImageController.cs",
+              "RelativeDocumentMoniker": "Controllers\\CityImageController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\CityImageController.cs",
+              "RelativeToolTip": "Controllers\\CityImageController.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABcAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T06:26:59.397Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "FavoriteCityService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\FavoriteCityService.cs",
+              "RelativeDocumentMoniker": "Service\\FavoriteCityService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\FavoriteCityService.cs",
+              "RelativeToolTip": "Service\\FavoriteCityService.cs",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAqwDkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T07:38:06.451Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "WeatherService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\WeatherService.cs",
+              "RelativeDocumentMoniker": "Service\\WeatherService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\WeatherService.cs",
+              "RelativeToolTip": "Service\\WeatherService.cs",
+              "ViewState": "AgIAAEkAAAAAAAAAAAAmwG4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-12T05:55:36.27Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "RecentCityService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\RecentCityService.cs",
+              "RelativeDocumentMoniker": "Service\\RecentCityService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\RecentCityService.cs",
+              "RelativeToolTip": "Service\\RecentCityService.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAswCoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-30T07:38:28.675Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "MapController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\MapController.cs",
+              "RelativeDocumentMoniker": "Controllers\\MapController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\MapController.cs",
+              "RelativeToolTip": "Controllers\\MapController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-24T10:37:42.958Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "UnsplashService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\UnsplashService.cs",
+              "RelativeDocumentMoniker": "Service\\UnsplashService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\UnsplashService.cs",
+              "RelativeToolTip": "Service\\UnsplashService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-17T07:38:24.331Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "RecommendationController.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\RecommendationController.cs",
+              "RelativeDocumentMoniker": "Controllers\\RecommendationController.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Controllers\\RecommendationController.cs",
+              "RelativeToolTip": "Controllers\\RecommendationController.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAADwvyEAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-13T06:26:23.487Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "WeatherMapService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\WeatherMapService.cs",
+              "RelativeDocumentMoniker": "Service\\WeatherMapService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\WeatherMapService.cs",
+              "RelativeToolTip": "Service\\WeatherMapService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-24T10:36:40.569Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "RecommendationService.cs",
+              "DocumentMoniker": "D:\\Project_VV\\Weather_App_Backend\\Service\\RecommendationService.cs",
+              "RelativeDocumentMoniker": "Service\\RecommendationService.cs",
+              "ToolTip": "D:\\Project_VV\\Weather_App_Backend\\Service\\RecommendationService.cs",
+              "RelativeToolTip": "Service\\RecommendationService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-18T10:21:05.234Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+@inject IAuthService AuthService
+
+<MudLayout>
+    
+
+    <NavMenu />
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="my-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private async Task HandleSignOut()
+    {
+        await AuthService.Logout();
+        NavigationManager.NavigateTo("/login", true); // true = force reload
+    }
+}

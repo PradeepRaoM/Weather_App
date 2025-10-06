@@ -1,0 +1,166 @@
+﻿@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthProvider
+@inject IAuthService AuthService
+@inject IJSRuntime JSRuntime
+@using Microsoft.AspNetCore.Components.Authorization
+
+<AuthorizeView>
+    <Authorized>
+        <div class="floating-nav @(isExpanded ? "expanded" : "")">
+            <!-- Top section: Toggle button + Avatar -->
+            <div class="nav-top" style="display: flex; align-items: center; gap: 10px; font-family: 'Poppins', sans-serif;">
+                <button class="toggle-btn" @onclick="ToggleNav" style="background:none; border:none; cursor:pointer; color: inherit; padding: 0;">
+                    <MudIcon Icon="@Icons.Material.Filled.Cloud" Color="Color.Primary" Size="Size.Large" />
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(avatarUrl))
+                {
+                    <div style="margin-left: auto; text-align: center; padding: 10px;">
+                        <img src="@avatarUrl"
+                             alt="Avatar"
+                             style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2px solid #ccc;" />
+                    </div>
+                }
+                else
+                {
+                    <div style="margin-left: auto; text-align: center; padding: 10px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Large" />
+                    </div>
+                }
+            </div>
+
+            <!-- Center section: Nav links -->
+            <div class="nav-center">
+                <NavLink href="/weather" class="nav-item" Match="NavLinkMatch.All">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.WbSunny" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Weather</span>
+                        }
+                    </div>
+                </NavLink>
+
+                <NavLink href="/weathermap" class="nav-item">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.Map" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Weather Map</span>
+                        }
+                    </div>
+                </NavLink>
+
+                <NavLink href="/user-cities" class="nav-item">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.LocationCity" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>User Cities</span>
+                        }
+                    </div>
+                </NavLink>
+
+                <NavLink href="/profile" class="nav-item">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Profile</span>
+                        }
+                    </div>
+                </NavLink>
+
+                <NavLink href="/dashboard" class="nav-item">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.DashboardCustomize" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Dashboard</span>
+                        }
+                    </div>
+                </NavLink>
+            </div>
+
+            <!-- Bottom section: Logout -->
+            <div class="nav-bottom nav-item logout-item" @onclick="OnLogoutClick" style="cursor:pointer;">
+                <div class="nav-content">
+                    <MudIcon Icon="@Icons.Material.Filled.Logout" Size="Size.Medium" Style="color: #ff5c5c;" />
+                    @if (isExpanded)
+                    {
+                        <span class="ml-1" style="color: #ff5c5c;">Logout</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </Authorized>
+
+    <NotAuthorized>
+        <div class="floating-nav @(isExpanded ? "expanded" : "")">
+            <button class="toggle-btn" @onclick="ToggleNav">
+                <MudIcon Icon="@Icons.Material.Filled.Menu" Color="Color.Primary" />
+            </button>
+
+            <div class="nav-links">
+                <NavLink href="/login" class="nav-item" Match="NavLinkMatch.All">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.Login" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Login</span>
+                        }
+                    </div>
+                </NavLink>
+
+                <NavLink href="/register" class="nav-item">
+                    <div class="nav-content">
+                        <MudIcon Icon="@Icons.Material.Filled.PersonAdd" Size="Size.Medium" />
+                        @if (isExpanded)
+                        {
+                            <span>Register</span>
+                        }
+                    </div>
+                </NavLink>
+            </div>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private bool isExpanded = false;
+    private string? avatarUrl;
+
+    private void ToggleNav() => isExpanded = !isExpanded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthProvider.GetAuthenticationStateAsync();
+            if (authState.User.Identity?.IsAuthenticated ?? false)
+            {
+                avatarUrl = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "avatarUrl");
+            }
+        }
+        catch (Exception ex)
+        {
+            // Log to browser console
+            await JSRuntime.InvokeVoidAsync("console.log", $"Error in OnInitializedAsync: {ex.Message}");
+        }
+    }
+
+    private async Task OnLogoutClick()
+    {
+        try
+        {
+            await AuthService.Logout();
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "avatarUrl");
+            NavigationManager.NavigateTo("/login", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            // Log to browser console
+            await JSRuntime.InvokeVoidAsync("console.log", $"Error during logout: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,1900 @@
+﻿@page "/weather"
+@using Weather_App_Frontend.Models
+@inject WeatherService WeatherService
+@inject ISnackbar Snackbar
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject UserCityService UserCityService
+@inject NavigationManager Navigation
+@inject UnsplashService UnsplashService
+@attribute [Authorize]
+
+<style>
+    /* General styles from app.css */
+    html, body {
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-size: 400% 400%;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        animation: gradientAnimation 15s ease infinite;
+    }
+
+    h1:focus {
+        outline: none;
+    }
+
+    a, .btn-link {
+        color: #0071c1;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background-color: #1b6ec2;
+        border-color: #1861ac;
+    }
+
+    .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+        box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    }
+
+    .content {
+        padding-top: 1.1rem;
+    }
+
+    .valid.modified:not([type=checkbox]) {
+        outline: 1px solid #26b050;
+    }
+
+    .invalid {
+        outline: 1px solid red;
+    }
+
+    .validation-message {
+        color: red;
+    }
+
+    #blazor-error-ui {
+        background: lightyellow;
+        bottom: 0;
+        box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+        display: none;
+        left: 0;
+        padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+        position: fixed;
+        width: 100%;
+        z-index: 1000;
+    }
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+    .blazor-error-boundary {
+        background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4 redacted for brevity
+    .blazor-error-boundary::after {
+        content: "An error has occurred.";
+    }
+
+    .loading-progress {
+        position: relative;
+        display: block;
+        width: 8rem;
+        height: 8rem;
+        margin: 20vh auto 1rem auto;
+    }
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+    .loading-progress circle:last-child {
+        stroke: #1b6ec2;
+        stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+        transition: stroke-dasharray 0.05s ease-in-out;
+    }
+
+    .loading-progress-text {
+        position: absolute;
+        text-align: center;
+        font-weight: bold;
+        inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+    }
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+    code {
+        color: #c02d76;
+    }
+
+    video {
+        display: block;
+    }
+
+    /* Weather-specific styles */
+    .weather-icon {
+        animation: popIn 0.6s ease;
+        transition: transform 0.3s;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .weather-icon:hover {
+        transform: scale(1.1);
+    }
+
+    @@keyframes popIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .glass-card {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 20px !important;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.25);
+        color: #ffffff !important;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+        transform: scale(1.01);
+        box-shadow: 0px 8px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .background-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+        z-index: -3;
+    }
+
+    .video-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: -2;
+    }
+
+    .bottom-blur-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60vh;
+        z-index: -1;
+        pointer-events: none;
+        backdrop-filter: blur(35px);
+        -webkit-backdrop-filter: blur(35px);
+        mask-image: linear-gradient(to top, rgba(0, 0, 0, 1.0) 30%, rgba(0, 0, 0, 0) 90%);
+        -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1.0) 30%, rgba(0, 0, 0, 0) 90%);
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    .main-weather-content {
+        position: relative;
+        z-index: 1;
+        padding-top: 2rem;
+        padding-bottom: 4rem;
+    }
+
+    .fav-city-card {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        height: 250px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background-color: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .fav-city-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .fav-delete-icon {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        background-color: rgba(255, 255, 255, 0.85);
+        border-radius: 50%;
+        padding: 4px;
+        z-index: 2;
+    }
+
+    .fav-city-card:hover .fav-delete-icon {
+        opacity: 1;
+    }
+
+    .fav-image {
+        object-fit: cover;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        width: 100%;
+        height: 160px;
+    }
+
+    .fav-details {
+        text-align: center;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        border-bottom-left-radius: 16px;
+        border-bottom-right-radius: 16px;
+        color: white;
+        height: 100%;
+    }
+
+    .fav-city-name {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+        text-transform: capitalize;
+    }
+
+    .fav-weather {
+        font-size: 0.95rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .fav-desc {
+        font-size: 0.85rem;
+        opacity: 0.85;
+    }
+
+    /* Weather Layout Container */
+    .weather-container {
+        max-width: calc(100vw - 110px) !important;
+        width: 100% !important;
+        margin-left: 110px !important;
+        padding: 16px;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+
+    .weather-layout-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    /* Weather Summary Card */
+    .weather-summary-card {
+        min-height: 400px;
+        width: 100%;
+        max-width: 360px;
+        padding: 20px 24px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* Header row for search bar and favorite button */
+    .weather-summary-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    /* Search field wrapper */
+    .search-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Adjust search field in weather summary card */
+    .weather-summary-card .custom-search-field {
+        width: 250px;
+        opacity: 1;
+        visibility: visible;
+        transition: border 0.3s ease, background-color 0.3s ease;
+        margin-right: 8px;
+    }
+
+    /* Air Quality Container */
+    .air-quality-container {
+        min-height: 400px;
+        width: 100%;
+        max-width: 1020px;
+        padding: 20px 24px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .air-quality-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    /* AQI and Pollutant Container */
+    .aqi-pollutant-container {
+        display: flex;
+        flex-direction: row;
+        gap: 16px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .aqi-wrapper,
+    .pollutant-wrapper {
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px);
+        color: white;
+        box-sizing: border-box;
+        
+    }
+
+    .aqi-card,
+    .pollutant-card {
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .pollutant-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+        gap: 8px;
+    }
+
+    .pollutant-row .mud-typography-caption {
+        color: white !important;
+    }
+
+    .pollutant-bar {
+        height: 10px;
+        border-radius: 3px;
+        background-color: rgba(255, 255, 255, 0.1);
+        box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.2);
+        margin-right: 8px;
+        flex-grow: 1;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .pollutant-bar .mud-progress-linear-bars,
+    .pollutant-bar .mud-progress-linear-bar {
+        height: 10px !important;
+        border-radius: 3px !important;
+    }
+
+    .aqi-gauge-wrapper {
+        text-align: center;
+        transition: transform 0.6s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .aqi-gauge-wrapper .aqi-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .aqi-gauge-wrapper .mud-chip-filled {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .weather-info-wrapper {
+        background-color: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .city-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .heart-icon-button {
+        font-size: 1.5rem !important;
+        color: #ff4081;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        z-index: 10;
+        transition: transform 0.3s ease;
+    }
+
+    .heart-icon-button:hover {
+        transform: scale(1.2);
+    }
+
+    .heart-icon-button:active {
+        transform: scale(0.95);
+    }
+
+    .city-name-text_1 {
+        font-weight: 200;
+        font-size: 2.0rem;
+        color: #ffffff;
+        z-index: 999;
+        position: relative;
+        margin-top: 2px;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        display: block;
+    }
+
+    .temp-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .temp-text {
+        font-size: 3.0rem;
+        font-weight: bold;
+        color: #fff;
+    }
+
+    .desc-text {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .desc-feelslike-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px;
+        gap: 1rem;
+    }
+
+    .feels-like-inline {
+        width: 150px;
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        gap: 4px;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .card-body {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .data-value {
+        font-size: 1.2rem;
+        font-weight: 500;
+    }
+
+    /* Info Cards (Visibility, Wind, etc.) */
+    .info-card {
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        color: white;
+        padding: 16px;
+        min-height: 110px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
+    }
+
+    /* Remove individual card wrappers */
+    .visibility-card-wrapper,
+    .wind-card-wrapper,
+    .direction-card-wrapper,
+    .humidity-card-wrapper,
+    .sunrise-card-wrapper,
+    .sunset-card-wrapper,
+    .coordinates-card-wrapper {
+        display: contents;
+    }
+
+    /* Ensure parent MudContainer in MainLayout.razor doesn't constrain width */
+    .mud-main-content > .mud-container {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 0;
+        box-sizing: border-box;
+        overflow-x: hidden !important;
+    }
+
+    /* Custom CSS for MudContainer in weather.razor */
+    .weather-container {
+        max-width: calc(100vw - 110px) !important;
+        width: 100% !important;
+        margin-left: 110px !important;
+        padding: 16px;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+
+    /* Handle expanded nav state */
+    .floating-nav.expanded ~ .mud-main-content .weather-container {
+        max-width: calc(100vw - 220px) !important;
+        margin-left: 220px !important;
+    }
+
+    /* Ensure child elements don't exceed container */
+    .weather-layout-container,
+    .city-image-container {
+        max-width: 100% !important;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Forecast Container */
+    .forecast-container {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 16px;
+        margin-top: 16px;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    /* Hourly Forecast Styling */
+    .hourly-forecast-card {
+        min-height: 400px;
+        width: 100%;
+        max-width: 1020px;
+        padding: 20px 24px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hourly-forecast-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        width: 100%;
+    }
+
+    .hourly-forecast-content {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 340px;
+    }
+
+    .graph-view-container {
+        position: relative;
+        width: 100%;
+        height: 340px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .graph-labels-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        border-radius: 8px;
+        margin: 0 10px 8px 10px;
+        z-index: 1;
+    }
+
+    .graph-svg {
+        width: 100%;
+        height: 220px;
+        flex-grow: 1;
+    }
+
+    .graph-labels-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        border-radius: 8px;
+        margin: 8px 10px 0 10px;
+        z-index: 1;
+    }
+
+    .card-view-container {
+        width: 100%;
+        height: 340px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Glass Card for Hourly Forecast Cards */
+    .hourly-forecast-item {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 12px !important;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+        color: #ffffff !important;
+        padding: 12px;
+        margin-bottom: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .hourly-forecast-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.3);
+        background-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* Entry Animations for Toggle Views */
+    .weather-info-enter {
+        animation: slideInFromLeft 0.5s ease-out forwards;
+        
+    }
+
+    .weather-info-exit {
+        animation: slideOutToLeft 0.5s ease-out forwards;
+    }
+
+    .air-quality-enter {
+        animation: slideInFromRight 0.5s ease-out forwards;
+    }
+
+    .air-quality-exit {
+        animation: slideOutToRight 0.5s ease-out forwards;
+    }
+
+    .graph-view-enter {
+        animation: fadeInFromTop 0.5s ease-out forwards;
+    }
+
+    .graph-view-exit {
+        animation: fadeOutToTop 0.5s ease-out forwards;
+    }
+
+    .card-view-enter {
+        animation: fadeInFromBottom 0.5s ease-out forwards;
+    }
+
+    .card-view-exit {
+        animation: fadeOutToBottom 0.5s ease-out forwards;
+    }
+
+    @@keyframes slideInFromLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes slideOutToLeft {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+    }
+
+    @@keyframes slideInFromRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@keyframes slideOutToRight {
+        from {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+    }
+
+    @@keyframes fadeInFromTop {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeOutToTop {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+    }
+
+    @@keyframes fadeInFromBottom {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeOutToBottom {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+    }
+
+    /* Toggle Switch Styling (No Hover Animation) */
+    .mud-switch {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 4px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .mud-switch .mud-switch-track {
+        background: linear-gradient(90deg, #2196f3, #64b5f6);
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .mud-switch .mud-switch-thumb {
+        background: #ffffff;
+        border: 2px solid #1976d2;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .mud-switch .mud-switch-input:checked + .mud-switch-track {
+        background: linear-gradient(90deg, #4caf50, #81c784);
+    }
+
+    .mud-switch .mud-switch-input:checked + .mud-switch-track .mud-switch-thumb {
+        border-color: #388e3c;
+    }
+
+    .mud-switch .mud-switch-label {
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-left: 8px;
+    }
+
+    /* Dashboard position */
+    .dashboard-fixed {
+        display: flex;
+        justify-content: center;
+        margin-top: 2px;
+        transition: all 0.4s ease;
+    }
+
+    /* Main card container */
+    .dashboard-fixed .glass-card {
+        max-width: 500px;
+        width: 100%;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Search input base */
+    .custom-search-field {
+        width: 100%;
+    }
+
+    .custom-search-field .mud-input {
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: none;
+        transition: border 0.3s ease, background-color 0.3s ease;
+    }
+
+    .custom-search-field .mud-input-outlined-border {
+        border: none !important;
+    }
+
+    .custom-search-field input {
+        font-size: 1rem;
+        padding: 12px 40px 12px 16px;
+        color: #fff !important;
+        background: transparent;
+        border: none;
+        margin-bottom: 5px;
+    }
+
+    /* Search icon button in end adornment */
+    .custom-search-field .mud-input-adornment-end .mud-icon-button {
+        color: #ffffff;
+        background: transparent;
+        border-radius: 50%;
+        padding: 8px;
+        transition: background-color 0.3s ease;
+    }
+
+    .custom-search-field .mud-input-adornment-end .mud-icon-button:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Hover & focus effect */
+    .custom-search-field:hover .mud-input,
+    .custom-search-field:focus-within .mud-input {
+        background-color: rgba(255, 255, 255, 0.12);
+        border: 2px solid #ffffff;
+    }
+
+    /* Blue button for search (non-shrink mode) */
+    .blue-button {
+        background-color: #2196f3;
+        box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-size: 1rem;
+        color: white;
+        margin-top: 10px;
+        width: 100%;
+        font-weight: 600;
+        transition: background-color 0.3s ease;
+    }
+
+    .blue-button:hover {
+        background-color: #1565c0;
+    }
+
+    /* Container for city image */
+    .city-image-container {
+        position: relative;
+        width: 840px;
+        height: 400px;
+        margin: 40px auto 0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* City image */
+    .city-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Overlay for city name */
+    .city-name-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 80px;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+        display: flex;
+        align-items: flex-end;
+        padding: 12px 20px;
+        box-sizing: border-box;
+    }
+
+    /* City name hidden by default */
+    .city-name-text {
+        color: white;
+        font-size: 2.3rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin: 0;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    /* When hovering over the container, show the text */
+    .city-image-container:hover .city-name-text {
+        opacity: 1;
+    }
+
+    /* 5-Day Forecast List Item Animation */
+    .forecast-list-item {
+        transition: transform 0.3s ease, background-color 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .forecast-list-item:hover {
+        transform: translateX(8px);
+        background-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* Responsive Adjustments */
+    @@media (max-width: 960px) {
+        .mud-main-content > .mud-container {
+            max-width: 100vw !important;
+            margin-left: 0 !important;
+            padding: 0;
+        }
+        .weather-container {
+            max-width: 100vw !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+        .weather-layout-container {
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+        }
+        .forecast-container {
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+        }
+        .weather-summary-card,
+        .hourly-forecast-card {
+            max-width: 100%;
+            min-height: 360px;
+        }
+        .info-card {
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dashboard-fixed .glass-card {
+            max-width: 100%;
+            padding: 12px;
+        }
+        .weather-summary-card .custom-search-field {
+            max-width: 150px;
+        }
+        .recommendation-card {
+            max-width: 100% !important;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .weather-container {
+            max-width: 100vw !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            padding: 8px;
+            overflow-x: hidden;
+        }
+        .weather-layout-container {
+            padding: 8px;
+        }
+        .forecast-container {
+            padding: 8px;
+        }
+        .weather-summary-card,
+        .hourly-forecast-card {
+            padding: 16px;
+            min-height: 340px;
+        }
+        .info-card {
+            padding: 12px;
+            min-height: 80px;
+        }
+        .weather-summary-card .custom-search-field {
+            max-width: 120px;
+        }
+        .recommendation-card {
+            max-width: 100% !important;
+        }
+    }
+
+    .sun-graph-card {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        color: white;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+
+    }
+
+    .sun-graph-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sun-graph-wrapper svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .sun-graph-wrapper text {
+        fill: white;
+        font-family: 'Segoe UI', sans-serif;
+        font-weight: 500;
+    }
+
+    .sun-times {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 0.9rem;
+    }
+
+    /* Air Quality Text Color */
+    .aqi-card .mud-typography-h6,
+    .pollutant-card .mud-typography-h6 {
+        color: #ffffff !important;
+    }
+</style>
+
+<div class="video-wrapper">
+    <video autoplay muted loop class="background-video">
+        <source src="videos/black.mp4" type="video/mp4" />
+    </video>
+    <div class="video-overlay"></div>
+</div>
+
+<div class="main-content">
+    <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="d-flex justify-center pt-1 weather-container">
+        <MudGrid Justify="Justify.Center">
+            @if (weatherData == null)
+            {
+                <MudItem xs="8" sm="8" md="6" lg="6" xl="4" Class="dashboard-wrapper dashboard-fixed">
+                    <MudCard Class="glass-card px-6 py-6 transition-card wide-card" Elevation="8">
+                        <MudText Typo="Typo.h5" Class="mb-4 d-flex align-center">
+                            <MudIcon Icon="@Icons.Filled.Cloud" Class="me-2" Color="Color.Primary" />
+                            Weather Dashboard
+                        </MudText>
+                        <MudTextField @bind-Value="city"
+                                      Label="Search for a city..."
+                                      Variant="Variant.Filled"
+                                      FullWidth="true"
+                                      Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      AdornmentColor="Color.Primary"
+                                      IconSize="Size.Medium"
+                                      Margin="Margin.Dense"
+                                      Class="custom-search-field"
+                                      @onkeyup="HandleKeyUp" />
+                        <MudButton OnClick="GetWeather" Class="blue-button">
+                            Search Weather
+                        </MudButton>
+                    </MudCard>
+                </MudItem>
+            }
+
+            <!-- Favorite Cities Section -->
+            @if (weatherData == null)
+            {
+                @if (favoriteCities == null)
+                {
+                    <MudProgressCircular Indeterminate="true" />
+                }
+                else if (favoriteCities.Any())
+                {
+                    <MudGrid Class="mt-2">
+                        @foreach (var city in favoriteCities)
+                        {
+                            <MudItem xs="12" sm="6" md="4" lg="3">
+                                <MudCard Class="fav-city-card" Elevation="4">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Class="fav-delete-icon"
+                                                   Color="Color.Error"
+                                                   OnClick="() => DeleteFavorite(city)" />
+                                    <div @onclick="() => GetWeatherAndNavigate(city)" style="cursor: pointer;">
+                                        <MudCardMedia Image="@GetCityImage(city)" Height="160" Class="fav-image" />
+                                        <div class="fav-details">
+                                            <div class="fav-city-name">@city</div>
+                                            @if (weatherCache.ContainsKey(city))
+                                            {
+                                                var weather = weatherCache[city];
+                                                <div class="fav-weather mt-1">
+                                                    @if (!string.IsNullOrEmpty(weather.Icon))
+                                                    {
+                                                        <MudImage Src="@($"https://openweathermap.org/img/wn/{weather.Icon}@2x.png")"
+                                                                  Width="40" Height="40"
+                                                                  Alt="@weather.Description"
+                                                                  Title="@weather.Description" />
+                                                    }
+                                                    <div>@($"{weather.Temp:F1}°C")</div>
+                                                    <div class="fav-desc">@weather.Description</div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <MudProgressCircular Indeterminate="true" Style="width: 20px; height: 20px;" Color="Color.Primary" />
+                                            }
+                                        </div>
+                                    </div>
+                                </MudCard>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudText Class="text-white">No favorite citiesTot found.</MudText>
+                }
+            }
+
+            @if (isLoading)
+            {
+                <MudItem xs="12" Class="d-flex justify-center">
+                    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+                </MudItem>
+            }
+            else if (weatherData != null)
+            {
+                @if (!string.IsNullOrEmpty(cityImage?.ImageUrl))
+                {
+                    <div class="city-image-container city-card">
+                        <img src="@cityImage.ImageUrl" alt="City View" class="city-image" />
+                        <div class="city-name-overlay">
+                            <MudText Typo="Typo.h6" Class="city-name-text">@weatherData.City, @weatherData.Country</MudText>
+                        </div>
+                    </div>
+                }
+
+                <div class=""></div>
+
+                <!-- Weather Layout Container -->
+                <div class="weather-layout-container">
+                    <!-- Weather Summary Card -->
+                    <MudPaper Class="weather-summary-card city-card glass-card" Elevation="6">
+                        <div class="weather-summary-header">
+                            <div class="search-wrapper">
+                                <MudTextField @bind-Value="city"
+                                              Label="Search for a city..."
+                                              Variant="Variant.Filled"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Filled.Search"
+                                              AdornmentColor="Color.Primary"
+                                              OnAdornmentClick="GetWeather"
+                                              IconSize="Size.Medium"
+                                              Margin="Margin.Dense"
+                                              Class="custom-search-field" />
+                            </div>
+                            <MudIconButton Icon="@(_isFavorited ? Icons.Filled.Favorite : Icons.Outlined.FavoriteBorder)"
+                                           OnClick="ToggleFavorite"
+                                           Class="heart-icon-button"
+                                           Color="Color.Default"
+                                           DisableRipple="true"
+                                           DisableElevation="true" />
+                        </div>
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.h3" Class="city-name-text_1">
+                                @(!string.IsNullOrWhiteSpace(weatherData?.City) ? $"{weatherData.City}, {weatherData.Country}" : "City Not Found")
+                            </MudText>
+                            <div class="temp-row">
+                                <MudText Typo="Typo.h3" Class="temp-text">@weatherData.Temp°C</MudText>
+                                <img src="@($"https://openweathermap.org/img/wn/{weatherData.Icon ?? "01d"}.png")"
+                                     width="36" height="36" class="weather-icon" />
+                            </div>
+                            <div class="desc-feelslike-row">
+                                <MudText Typo="Typo.subtitle2" Class="desc-text">@weatherData.Description</MudText>
+                            </div>
+                        </MudStack>
+                        <div class="feels-like-inline">
+                            <MudIcon Icon="@Icons.Filled.Thermostat" Color="Color.Warning" Size="Size.Small" />
+                            <MudText Typo="Typo.caption">Feels Like </MudText>
+                            <MudText Typo="Typo.caption">@weatherData.FeelsLike.ToString("0.0")°C</MudText>
+                        </div>
+                    </MudPaper>
+
+                    <!-- Air Quality / Info Cards Container -->
+                    <MudPaper Class="air-quality-container city-card glass-card" Elevation="6">
+                        <div class="air-quality-header">
+                            <div style="display: flex; align-items: center;">
+                                <MudIcon Icon="@Icons.Filled.Cloud" Style="color:#9c27b0; font-size:28px;" Class="me-2" />
+                                <MudText Typo="Typo.h6">Weather Info</MudText>
+                            </div>
+                            <MudSwitch @bind-Checked="@isAirQualityView"
+                                       ThumbIcon="@(isAirQualityView ? Icons.Material.Filled.CloudQueue : Icons.Material.Filled.Info)"
+                                       Color="@Color.Primary"
+                                       Label="@(isAirQualityView ? "Air Quality" : "Weather Details")"
+                                       Style="font-size: 14px;" />
+                        </div>
+                        @if (isAirQualityView && airData?.List != null && airData.List.Any())
+                        {
+                            var item = airData.List.First();
+                            <div class="aqi-pollutant-container air-quality-enter">
+                                <!-- AQI Gauge Card -->
+                                <div class="aqi-wrapper">
+                                    <MudPaper Class="aqi-card" Elevation="0">
+                                        <MudText Typo="Typo.h6" Class="mb-2 d-flex align-items-center">
+                                            Air Quality Index
+                                        </MudText>
+                                        <div class="aqi-gauge-wrapper">
+                                            <svg viewBox="0 0 180 100" width="100%" height="120">
+                                                <defs>
+                                                    <linearGradient id="aqiGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                        <stop offset="0%" stop-color="#4caf50" />
+                                                        <stop offset="50%" stop-color="#ffeb3b" />
+                                                        <stop offset="100%" stop-color="#f44336" />
+                                                    </linearGradient>
+                                                </defs>
+                                                <path d="M 10 90 A 80 80 0 0 1 170 90" fill="none" stroke="url(#aqiGradient)" stroke-width="15" />
+                                                <line x1="90" y1="90" x2="@GetNeedleX(item.Main.Aqi)" y2="@GetNeedleY(item.Main.Aqi)"
+                                                      stroke="black" stroke-width="3" />
+                                            </svg>
+                                            <div class="aqi-row">
+                                                <MudText Typo="Typo.h3" Align="Align.Center">@item.Main.Aqi</MudText>
+                                                <MudChip Color="@GetAqiColor(item.Main.Aqi)" Variant="Variant.Filled" Class="mud-chip-filled">
+                                                    @GetAqiLevel(item.Main.Aqi)
+                                                </MudChip>
+                                            </div>
+                                        </div>
+                                    </MudPaper>
+                                </div>
+
+                                <!-- Pollutant Progress Bars -->
+                                <div class="pollutant-wrapper">
+                                    <MudPaper Class="pollutant-card" Elevation="0">
+                                        <MudText Typo="Typo.h6" Class="mb-2">Pollutants (μg/m³)</MudText>
+                                        <div class="pollutant-row">
+                                            <MudIcon Icon="@Icons.Filled.Timeline" Style="color:#4caf50;" Class="me-2" />
+                                            <MudText Class="me-ja-2">PM2.5:</MudText>
+                                            <MudProgressLinear Value="@item.Components.Pm2_5" Color="Color.Success" Max="100" Class="pollutant-bar" />
+                                            <MudText Typo="Typo.caption">@item.Components.Pm2_5</MudText>
+                                        </div>
+                                        <div class="pollutant-row">
+                                            <MudIcon Icon="@Icons.Filled.Timeline" Style="color:#8bc34a;" Class="me-2" />
+                                            <MudText Class="me-2">PM10:</MudText>
+                                            <MudProgressLinear Value="@item.Components.Pm10" Color="Color.Info" Max="500" Class="pollutant-bar" />
+                                            <MudText Typo="Typo.caption">@item.Components.Pm10</MudText>
+                                        </div>
+                                        <div class="pollutant-row">
+                                            <MudIcon Icon="@Icons.Filled.CloudQueue" Style="color:#607d8b;" Class="me-2" />
+                                            <MudText Class="me-2">CO:</MudText>
+                                            <MudProgressLinear Value="@item.Components.Co" Color="Color.Warning" Max="200" Class="pollutant-bar" />
+                                            <MudText Typo="Typo.caption">@item.Components.Co</MudText>
+                                        </div>
+                                        <div class="pollutant-row">
+                                            <MudIcon Icon="@Icons.Filled.LocalFireDepartment" Style="color:#e91e63;" Class="me-2" />
+                                            <MudText Class="me-2">NO2:</MudText>
+                                            <MudProgressLinear Value="@item.Components.No2" Color="Color.Error" Max="10" Class="pollutant-bar" />
+                                            <MudText Typo="Typo.caption">@item.Components.No2</MudText>
+                                        </div>
+                                    </MudPaper>
+                                </div>
+                                <MudItem xs="12">
+                                    <MudPaper Class="sun-graph-card" Elevation="0">
+                                        <MudText Typo="Typo.h6" Class="mb-2 d-flex align-items-center text-white">
+                                            <MudIcon Icon="@Icons.Filled.WbSunny" Style="color:#ffb300; font-size:28px;" Class="me-2" />
+                                            Sun Position
+                                        </MudText>
+                                        <div class="sun-graph-wrapper">
+                                            <svg viewBox="0 0 180 100" width="100%" height="100">
+                                                <!-- Semi-circle path with radius 60 -->
+                                                <path d="M 30 90 A 60 60 0 0 1 150 90" fill="none" stroke="#ffb300" stroke-width="10" stroke-linecap="round" />
+                                                <!-- Sunrise marker -->
+                                                <circle cx="30" cy="90" r="5" fill="#ffeb3b" />
+                                                <!-- Sunset marker -->
+                                                <circle cx="150" cy="90" r="5" fill="#f44336" />
+                                                @{
+                                                    var currentTime = DateTime.Now.TimeOfDay;
+                                                    var sunriseTime = weatherData.Sunrise.TimeOfDay;
+                                                    var sunsetTime = weatherData.Sunset.TimeOfDay;
+                                                    var totalDaySeconds = (sunsetTime - sunriseTime).TotalSeconds;
+                                                    var secondsSinceSunrise = (currentTime - sunriseTime).TotalSeconds;
+                                                    var progress = totalDaySeconds > 0 ? Math.Clamp(secondsSinceSunrise / totalDaySeconds, 0, 1) : 0;
+                                                    var angle = Math.PI * progress;
+                                                    var radius = 60;
+                                                    var sunX = 90 + radius * Math.Cos(Math.PI - angle);
+                                                    var sunY = 90 - radius * Math.Sin(Math.PI - angle);
+                                                }
+                                                <!-- Sun icon at calculated position -->
+                                                <circle cx="@sunX" cy="@sunY" r="8" fill="#ffeb3b" stroke="#fdd835" stroke-width="2" />
+                                                <!-- Optional glow -->
+                                                <circle cx="@sunX" cy="@sunY" r="12" fill="transparent" stroke="#fff176" stroke-opacity="0.4" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                        <div class="sun-times">
+                                            <MudText>Sunrise: @weatherData.Sunrise.ToString("HH:mm")</MudText>
+                                            <MudText>Sunset: @weatherData.Sunset.ToString("HH:mm")</MudText>
+                                        </div>
+                                    </MudPaper>
+                                </MudItem>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudGrid Spacing="2" Class="mt-4 weather-info-enter">
+                                <!-- Visibility -->
+                                <MudItem xs="6" sm="6" md="4" lg="4">
+                                    <div class="visibility-card-wrapper">
+                                        <MudPaper Class="info-card city-card" Elevation="3">
+                                            <div class="card-header">
+                                                <MudIcon Icon="@Icons.Filled.Visibility" Color="Color.Primary" />
+                                                <MudText Typo="Typo.caption">Visibility</MudText>
+                                            </div>
+                                            <div class="card-body">
+                                                <MudText Class="data-value">@weatherData.Visibility.ToString("0") km</MudText>
+                                            </div>
+                                        </MudPaper>
+                                    </div>
+                                </MudItem>
+
+                                <!-- Wind -->
+                                <MudItem xs="6" sm="6" md="4" lg="4">
+                                    <div class="wind-card-wrapper">
+                                        <MudPaper Class="info-card city-card" Elevation="3">
+                                            <div class="card-header">
+                                                <MudIcon Icon="@Icons.Filled.Air" Color="Color.Info" />
+                                                <MudText Typo="Typo.caption">Wind</MudText>
+                                            </div>
+                                            <div class="card-body">
+                                                <MudText Class="data-value">@weatherData.WindSpeed km/h</MudText>
+                                            </div>
+                                        </MudPaper>
+                                    </div>
+                                </MudItem>
+
+                                <!-- Direction -->
+                                <MudItem xs="6" sm="6" md="4" lg="4">
+                                    <div class="direction-card-wrapper">
+                                        <MudPaper Class="info-card city-card" Elevation="3">
+                                            <div class="card-header">
+                                                <MudIcon Icon="@Icons.Filled.Explore" Color="Color.Warning" />
+                                                <MudText Typo="Typo.caption">Direction</MudText>
+                                            </div>
+                                            <div class="card-body">
+                                                <MudText Class="data-value">@weatherData.WindDirection</MudText>
+                                            </div>
+                                        </MudPaper>
+                                    </div>
+                                </MudItem>
+
+                                <!-- Humidity -->
+                                <MudItem xs="6" sm="6" md="4" lg="4">
+                                    <div class="humidity-card-wrapper">
+                                        <MudPaper Class="info-card city-card" Elevation="3">
+                                            <div class="card-header">
+                                                <MudIcon Icon="@Icons.Filled.WaterDrop" Color="Color.Primary" />
+                                                <MudText Typo="Typo.caption">Humidity</MudText>
+                                            </div>
+                                            <div class="card-body">
+                                                <MudText Class="data-value">@weatherData.Humidity%</MudText>
+                                            </div>
+                                        </MudPaper>
+                                    </div>
+                                </MudItem>
+
+                                <!-- Coordinates -->
+                                <MudItem xs="6" sm="6" md="4" lg="4">
+                                    <div class="coordinates-card-wrapper">
+                                        <MudPaper Class="info-card city-card" Elevation="3">
+                                            <div class="card-header">
+                                                <MudIcon Icon="@Icons.Filled.Place" Color="Color.Tertiary" />
+                                                <MudText Typo="Typo.caption">Coordinates</MudText>
+                                            </div>
+                                            <div class="card-body">
+                                                <MudText Class="data-value">@weatherData.Coordinates.Lat, @weatherData.Coordinates.Lon</MudText>
+                                            </div>
+                                        </MudPaper>
+                                    </div>
+                                </MudItem>
+                            </MudGrid>
+                        }
+                    </MudPaper>
+                </div>
+
+                <!-- Forecast Container -->
+                @if (weatherData != null)
+                {
+                    <div class="forecast-container">
+                        <!-- 5-Day Forecast -->
+                        @if (forecastData?.List != null)
+                        {
+                            <MudPaper Class="weather-summary-card city-card glass-card" Elevation="6">
+                                <MudText Typo="Typo.h6" Class="mb-4">
+                                    <MudIcon Icon="@Icons.Filled.CalendarMonth" Style="color:#00bcd4;" Class="weather-icon" />
+                                    5-Day Forecast
+                                </MudText>
+                                <MudList>
+                                    @foreach (var item in GetDailyForecasts(forecastData.List))
+                                    {
+                                        <MudListItem Class="d-flex align-center pa-2 rounded-lg forecast-list-item" Style="background-color: rgba(255, 255, 255, 0.1); margin-bottom: 8px;">
+                                            <div class="d-flex align-center" style="width: 100%;">
+                                                @if (!string.IsNullOrEmpty(item.Weather[0].Icon))
+                                                {
+                                                    <MudImage Src="@($"https://openweathermap.org/img/wn/{item.Weather[0].Icon}.png")" Width="32" Height="32" Alt="Weather icon" Class="mr-3" />
+                                                }
+                                                <MudText Typo="Typo.body1" Class="mr-3" Style="width: 80px;">@item.Main.Temp°C</MudText>
+                                                <MudText Typo="Typo.body2" Class="mr-3" Style="width: 100px;">@item.DateTime.ToString("ddd")</MudText>
+                                                <MudText Typo="Typo.caption">@item.Weather[0].Description</MudText>
+                                            </div>
+                                        </MudListItem>
+                                    }
+                                </MudList>
+                            </MudPaper>
+                        }
+
+                        <!-- Hourly Forecast (Next 12 Hours) -->
+                        @if (forecastData?.List != null && forecastData.List.Any())
+                        {
+                            var hourlyItems = forecastData.List
+                                .Where(f => f.Main != null && !float.IsNaN(f.Main.Temp) && !float.IsInfinity(f.Main.Temp) && f.DateTime > DateTime.Now)
+                                .Take(12)
+                                .ToList();
+
+                            if (hourlyItems.Any())
+                            {
+                                var hourlyTemperatures = hourlyItems.Select(f => (double)f.Main.Temp).ToArray();
+                                var hourlyHumidity = hourlyItems.Select(f => (double)f.Main.Humidity).ToArray();
+                                var hourlyLabels = hourlyItems.Select(f => f.DateTime.ToString("htt")).ToArray();
+
+                                var minTemp = hourlyTemperatures.Min();
+                                var maxTemp = hourlyTemperatures.Max();
+                                var tempRange = Math.Max(maxTemp - minTemp, 1.0);
+
+                                var minHum = hourlyHumidity.Min();
+                                var maxHum = hourlyHumidity.Max();
+                                var humRange = Math.Max(maxHum - minHum, 1.0);
+
+                                var svgWidth = 600;
+                                var xStep = hourlyLabels.Length > 1 ? (svgWidth - 60) / (hourlyLabels.Length - 1) : svgWidth - 60;
+
+                                var tempPath = new System.Text.StringBuilder("M");
+                                var humPath = new System.Text.StringBuilder("M");
+
+                                for (int i = 0; i < hourlyTemperatures.Length; i++)
+                                {
+                                    var x = 30 + i * xStep;
+                                    var yTemp = 150 - ((hourlyTemperatures[i] - minTemp) / tempRange * 120);
+                                    var yHum = 150 - ((hourlyHumidity[i] - minHum) / humRange * 120);
+
+                                    tempPath.Append(i == 0 ? $"{x} {yTemp}" : $" L{x} {yTemp}");
+                                    humPath.Append(i == 0 ? $"{x} {yHum}" : $" L{x} {yHum}");
+                                }
+
+                                <MudPaper Class="hourly-forecast-card city-card glass-card" Elevation="6">
+                                    <div class="hourly-forecast-header">
+                                        <MudText Typo="Typo.h6">
+                                            <MudIcon Icon="@Icons.Filled.Schedule" Style="color:#3f51b5;" />
+                                            Hourly Forecast (Next 12 Hours)
+                                        </MudText>
+                                        <MudSwitch @bind-Checked="@isGraphView"
+                                                   ThumbIcon="@(isGraphView ? Icons.Material.Filled.BarChart : Icons.Material.Filled.GridView)"
+                                                   Color="@Color.Primary"
+                                                   Label="@(isGraphView ? "Graph View" : "Card View")"
+                                                   Style="font-size: 14px;" />
+                                    </div>
+                                    <div class="hourly-forecast-content">
+                                        @if (isGraphView)
+                                        {
+                                            <div class="graph-view-container graph-view-enter">
+                                                <div class="graph-labels-top">
+                                                    @for (int i = 0; i < hourlyTemperatures.Length; i++)
+                                                    {
+                                                        <div style="text-align: center; width: @(100.0 / hourlyTemperatures.Length)%; color: #fff; font-size: 13px;">
+                                                            <div>@hourlyLabels[i]</div>
+                                                            <img src="@($"https://openweathermap.org/img/wn/{hourlyItems[i].Weather?.FirstOrDefault()?.Icon ?? "01d"}.png")" width="28" height="28" />
+                                                            <div>@($"{hourlyTemperatures[i]:0.#}°")</div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <svg class="graph-svg" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid meet">
+                                                    <defs>
+                                                        <linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="0%" stop-color="#ff9800" stop-opacity="0.6"/>
+                                                            <stop offset="100%" stop-color="#1e3c72" stop-opacity="0.1"/>
+                                                        </linearGradient>
+                                                        <linearGradient id="humGradient" x1="0" y1="0" x2="0" y2="1">
+                                                            <stop offset="0%" stop-color="#4caf50" stop-opacity="0.4"/>
+                                                            <stop offset="100%" stop-color="#1e3c72" stop-opacity="0.05"/>
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <line x1="30" y1="150" x2="570" y2="150" stroke="#555" stroke-width="1" />
+                                                    <line x1="30" y1="30" x2="30" y2="150" stroke="#555" stroke-width="1" />
+                                                    <path d="@($"M30 150 {tempPath.ToString()} L570 150 Z")" fill="url(#tempGradient)" />
+                                                    <path d="@($"M30 150 {humPath.ToString()} L570 150 Z")" fill="url(#humGradient)" />
+                                                    <path d="@tempPath.ToString()" stroke="#ff9800" stroke-width="2" fill="none" />
+                                                    <path d="@humPath.ToString()" stroke="#4caf50" stroke-width="2" fill="none" />
+                                                    @for (int i = 0; i < hourlyTemperatures.Length; i++)
+                                                    {
+                                                        var x = 30 + i * xStep;
+                                                        var yTemp = 150 - ((hourlyTemperatures[i] - minTemp) / tempRange * 120);
+                                                        var yHum = 150 - ((hourlyHumidity[i] - minHum) / humRange * 120);
+                                                        <circle cx="@x" cy="@yTemp" r="4" fill="#ff9800">
+                                                            <title>@(hourlyLabels[i] + ": " + hourlyTemperatures[i].ToString("0.#") + "°C")</title>
+                                                        </circle>
+                                                        <circle cx="@x" cy="@yHum" r="4" fill="#4caf50">
+                                                            <title>@(hourlyLabels[i] + ": " + hourlyHumidity[i].ToString("0.#") + "%")</title>
+                                                        </circle>
+                                                    }
+                                                </svg>
+                                                <div class="graph-labels-bottom">
+                                                    @for (int i = 0; i < hourlyHumidity.Length; i++)
+                                                    {
+                                                        <div style="text-align: center; font-size: 13px; color: #4caf50; width: @(100.0 / hourlyHumidity.Length)%">
+                                                            <MudIcon Icon="@Icons.Material.Filled.InvertColors" Style="font-size: 14px; margin-bottom: 2px;" />
+                                                            @($"{hourlyHumidity[i]:0.#}%")
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="card-view-container card-view-enter">
+                                                <MudGrid Spacing="2">
+                                                    @foreach (var item in hourlyItems)
+                                                    {
+                                                        <MudItem xs="6" sm="3" md="2">
+                                                            <MudPaper Class="hourly-forecast-item text-center rounded-lg" Elevation="2">
+                                                                <MudText Typo="Typo.caption">@item.DateTime.ToString("htt")</MudText>
+                                                                <MudImage Src="@($"https://openweathermap.org/img/wn/{item.Weather?.FirstOrDefault()?.Icon ?? "01d"}.png")"
+                                                                          Width="40" Height="40"
+                                                                          Alt="Weather Icon" />
+                                                                <MudText Typo="Typo.body2">@($"{item.Main.Temp:0.#}°C")</MudText>
+                                                                <MudText Typo="Typo.caption">@($"Humidity: {item.Main.Humidity}%")</MudText>
+                                                                <MudText Typo="Typo.caption">@(item.Weather?.FirstOrDefault()?.Description ?? "")</MudText>
+                                                            </MudPaper>
+                                                        </MudItem>
+                                                    }
+                                                </MudGrid>
+                                            </div>
+                                        }
+                                    </div>
+                                </MudPaper>
+                            }
+                        }
+                    </div>
+                }
+
+                @if (recommendation != null)
+                {
+                    <MudItem xs="12" sm="6" md="4" Class="recommendation-card">
+                        <MudCard Class="glass-card pa-6 rounded-lg" Elevation="6">
+                            <MudText Typo="Typo.h6" Class="mb-2">
+                                <MudIcon Icon="@Icons.Filled.TipsAndUpdates"
+                                         Style="color:#ff5722;"
+                                         Class="weather-icon" />
+                                Today's Recommendation
+                            </MudText>
+                            <MudDivider Class="my-2" />
+                            <MudText Typo="Typo.body1">@recommendation.Message</MudText>
+                        </MudCard>
+                    </MudItem>
+                }
+            }
+        </MudGrid>
+    </MudContainer>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public string? city { get; set; }
+
+    private WeatherData weatherData;
+    private ForecastData forecastData;
+    private AirPollutionData airData;
+    private RecommendationResponse recommendation;
+    private CityImageResponse cityImage;
+
+    private bool _isFavorited = false;
+    private bool isGraphView = true;
+    private bool isAirQualityView = true;
+
+    private string[] hourlyLabels = Array.Empty<string>();
+    private double[] hourlyTemperatures = Array.Empty<double>();
+    private double[] hourlyHumidity = Array.Empty<double>();
+
+    private bool isLoading;
+
+    private List<string> favoriteCities = new();
+    private Dictionary<string, string> cityImages = new();
+    private Dictionary<string, WeatherData> weatherCache = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            favoriteCities = await UserCityService.GetFavoriteCitiesAsync();
+            await LoadCityImages(favoriteCities);
+            await LoadWeatherData(favoriteCities);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading favorite cities: {ex.Message}", Severity.Error);
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(city))
+        {
+            await GetWeather();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (forecastData?.List != null && forecastData.List.Any())
+        {
+            var hourlyData = forecastData.List
+                .Where(f => f.Main != null && !float.IsNaN(f.Main.Temp) && !float.IsInfinity(f.Main.Temp) && f.DateTime > DateTime.Now)
+                .Take(12)
+                .ToList();
+
+            hourlyLabels = hourlyData.Select(item => item.DateTime.ToString("htt")).ToArray();
+            hourlyTemperatures = hourlyData.Select(item => (double)item.Main.Temp).ToArray();
+            hourlyHumidity = hourlyData.Select(item => (double)item.Main.Humidity).ToArray();
+        }
+        else
+        {
+            hourlyLabels = Array.Empty<string>();
+            hourlyTemperatures = Array.Empty<double>();
+            hourlyHumidity = Array.Empty<double>();
+        }
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(city))
+        {
+            await GetWeather();
+        }
+    }
+
+    private async Task GetWeather()
+    {
+        if (string.IsNullOrWhiteSpace(city))
+        {
+            Snackbar.Add("Please enter a city name", Severity.Warning);
+            return;
+        }
+
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            weatherData = await WeatherService.GetCurrentWeatherAsync(city);
+            forecastData = await WeatherService.GetForecastAsync(city);
+            airData = await WeatherService.GetAirPollutionAsync(city);
+            recommendation = await WeatherService.GetRecommendationAsync(city);
+            cityImage = await WeatherService.GetCityImageAsync(city);
+
+            await UserCityService.AddRecentCityAsync(city);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error fetching weather: {ex.Message}", Severity.Error);
+            weatherData = null;
+            forecastData = null;
+            airData = null;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleFavorite()
+    {
+        if (!string.IsNullOrWhiteSpace(city))
+        {
+            try
+            {
+                bool alreadyFavorited = await UserCityService.IsCityFavoritedAsync(city);
+
+                if (!alreadyFavorited)
+                {
+                    await UserCityService.AddFavoriteCityAsync(city);
+                    _isFavorited = true;
+                    Snackbar.Add($"{city} added to favorites", Severity.Success);
+                }
+                else
+                {
+                    Snackbar.Add($"{city} is already in your favorites", Severity.Info);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error: " + ex.Message);
+                Snackbar.Add("Something went wrong while updating favorites", Severity.Error);
+            }
+        }
+    }
+
+    private async Task LoadCityImages(IEnumerable<string> cities)
+    {
+        foreach (var city in cities)
+        {
+            if (!cityImages.ContainsKey(city))
+            {
+                var img = await UnsplashService.GetCityImageUrlAsync(city);
+                cityImages[city] = img ?? "https://via.placeholder.com/400x200?text=No+Image";
+            }
+        }
+    }
+
+    private async Task LoadWeatherData(IEnumerable<string> cities)
+    {
+        foreach (var city in cities)
+        {
+            if (!weatherCache.ContainsKey(city))
+            {
+                try
+                {
+                    var weather = await WeatherService.GetCurrentWeatherAsync(city);
+                    if (weather != null)
+                        weatherCache[city] = weather;
+                }
+                catch { }
+            }
+        }
+    }
+
+    private string GetCityImage(string city) =>
+        cityImages.TryGetValue(city, out var img) ? img : "https://via.placeholder.com/400x200?text=No+Image";
+
+    private async Task GetWeatherAndNavigate(string city)
+    {
+        try
+        {
+            await UserCityService.AddRecentCityAsync(city);
+            Navigation.NavigateTo($"/weather?city={Uri.EscapeDataString(city)}", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Navigation failed: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task DeleteFavorite(string city)
+    {
+        try
+        {
+            await UserCityService.DeleteFavoriteCityAsync(city);
+            favoriteCities.Remove(city);
+            Snackbar.Add($"{city} removed from favorites", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error deleting favorite: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private List<ForecastItem> GetDailyForecasts(List<ForecastItem> items) =>
+        items.GroupBy(i => i.DateTime.Date)
+             .Select(g => g.Skip(4).FirstOrDefault() ?? g.First())
+             .Take(5)
+             .ToList();
+
+    private Color GetAqiColor(int aqi) => aqi switch
+    {
+        1 => Color.Success,
+        2 => Color.Info,
+        3 => Color.Warning,
+        4 => Color.Error,
+        5 => Color.Dark,
+        _ => Color.Default
+    };
+
+    private string GetAqiLevel(int aqi) => aqi switch
+    {
+        1 => "Good",
+        2 => "Fair",
+        3 => "Moderate",
+        4 => "Poor",
+        5 => "Very Poor",
+        _ => "Unknown"
+    };
+
+    private double GetNeedleAngle(int aqi) => (aqi - 1) * (180.0 / 4);
+
+    private double GetNeedleX(int aqi)
+    {
+        double angle = GetNeedleAngle(aqi);
+        return 90 + 60 * Math.Cos(Math.PI * (180 - angle) / 180);
+    }
+
+    private double GetNeedleY(int aqi)
+    {
+        double angle = GetNeedleAngle(aqi);
+        return 90 - 60 * Math.Sin(Math.PI * (180 - angle) / 180);
+    }
+}

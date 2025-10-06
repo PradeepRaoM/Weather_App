@@ -1,0 +1,421 @@
+﻿@page "/user-cities"
+@inject UserCityService UserCityService
+@inject UnsplashService UnsplashService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@inject WeatherService WeatherService
+@using Weather_App_Frontend.Models
+@attribute [Authorize]
+
+<style>
+    .video-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -3;
+        overflow: hidden;
+    }
+
+    .background-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.7);
+    }
+
+    .bottom-blur-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60vh;
+        z-index: -2;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 10%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .main-content {
+        position: relative;
+        max-width: 1200px;
+        min-width: 320px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 1;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.15) !important; /* Matching app.css to avoid override */
+        backdrop-filter: blur(15px) !important; /* Matching app.css */
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        width: 950px;
+        padding: 16px;
+        font-size: 20px;
+        color: #ffffff;
+    }
+
+    .city-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        position: relative;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.1));
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .city-card:hover {
+            transform: scale(1.03) !important; /* Higher specificity to override app.css hover */
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4) !important;
+        }
+
+    .city-image-container {
+        position: relative;
+        width: 100%;
+        height: 150px;
+    }
+
+    .city-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .weather-info {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.4));
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        color: rgba(255, 255, 255, 0.95);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .city-name {
+        font-weight: 700;
+        font-size: 0.9em;
+        text-transform: capitalize;
+        text-align: right;
+    }
+
+    .weather-info .temp {
+        font-size: 0.85em;
+        font-weight: 600;
+    }
+
+    .weather-info .desc {
+        font-size: 0.65em;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .delete-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        font-size: 1.2em;
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        padding: 6px;
+        color: #e57373;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        z-index: 1;
+    }
+
+    .city-card:hover .delete-icon {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    .section-title {
+        color: #ffffff;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        font-size: 1.5em;
+    }
+
+    @@media (max-width: 960px) {
+        .glass-card
+
+    {
+        width: 100%;
+    }
+
+    .city-card {
+        max-width: 300px;
+    }
+
+    .city-name {
+        font-size: 0.8em;
+    }
+
+    .weather-info .temp {
+        font-size: 0.75em;
+    }
+
+    .weather-info .desc {
+        font-size: 0.6em;
+    }
+
+    }
+
+    @@media (max-width: 600px) {
+        .city-image-container
+
+    {
+        height: 120px;
+    }
+
+    .city-name {
+        font-size: 0.7em;
+    }
+
+    .weather-info .temp {
+        font-size: 0.7em;
+    }
+
+    .weather-info .desc {
+        font-size: 0.55em;
+    }
+
+    .weather-info {
+        padding: 8px;
+        bottom: 6px;
+        right: 6px;
+    }
+
+    }
+</style>
+
+<div class="video-wrapper">
+    <video class="background-video" autoplay muted loop playsinline poster="/images/fallback-bg.jpg">
+        <source src="videos/black.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="bottom-blur-overlay"></div>
+</div>
+
+<div class="main-content">
+    <!-- Favorite Cities Section -->
+    <MudPaper Class="mt-6 glass-card" Elevation="2">
+        <MudText Typo="Typo.h4" Class="mb-4 section-title">⭐ Favorite Cities</MudText>
+
+        @if (favoriteCities == null)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Class="mx-auto" />
+        }
+        else if (favoriteCities.Any())
+        {
+            <MudGrid Spacing="3">
+                @foreach (var city in favoriteCities)
+                {
+                    var favoriteAriaLabel = $"Delete {city} from favorites";
+                    <MudItem xs="12" sm="6" md="4" lg="3" Class="mud-grid-item">
+                        <MudCard Class="city-card" Elevation="0">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Class="delete-icon" Color="Color.Default" OnClick="() => DeleteFavorite(city)" AriaLabel="@favoriteAriaLabel" />
+                            <div @onclick="() => GetWeatherAndNavigate(city)" style="cursor: pointer; width: 100%;">
+                                <div class="city-image-container">
+                                    <MudCardMedia Image="@GetCityImage(city)" Class="city-image" Loading="lazy" />
+                                    @if (weatherCache.ContainsKey(city))
+                                    {
+                                        var weather = weatherCache[city];
+                                        <div class="weather-info">
+                                            <div class="city-name">@city</div>
+                                            @if (!string.IsNullOrEmpty(weather.Icon))
+                                            {
+                                                <MudImage Src="@($"https://openweathermap.org/img/wn/{weather.Icon}@2x.png")"
+                                                          Width="25" Height="25"
+                                                          Alt="@weather.Description"
+                                                          Title="@weather.Description"
+                                                          Class="mx-auto" />
+                                            }
+                                            <div class="temp">@($"{weather.Temp:F1}°C")</div>
+                                            <div class="desc">@weather.Description</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Secondary" Class="mx-auto" />
+                                    }
+                                </div>
+                            </div>
+                        </MudCard>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+        else
+        {
+            <MudText Color="Color.Default" Align="Align.Center">No favorite cities found.</MudText>
+        }
+    </MudPaper>
+
+    <!-- Recent Searches Section -->
+    <MudPaper Class="mt-6 glass-card" Elevation="2">
+        <MudText Typo="Typo.h4" Class="mb-4 section-title">⏳ Recent Searches</MudText>
+
+        @if (recentCities == null)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Class="mx-auto" />
+        }
+        else if (recentCities.Any())
+        {
+            <MudGrid Spacing="3">
+                @foreach (var city in recentCities)
+                {
+                    var recentAriaLabel = $"Delete {city} from recent searches";
+                    <MudItem xs="12" sm="6" md="4" lg="3" Class="mud-grid-item">
+                        <MudCard Class="city-card" Elevation="0">
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Class="delete-icon" Color="Color.Default" OnClick="() => DeleteRecent(city)" AriaLabel="@recentAriaLabel" />
+                            <div @onclick="() => GetWeatherAndNavigate(city)" style="cursor: pointer; width: 100%;">
+                                <div class="city-image-container">
+                                    <MudCardMedia Image="@GetCityImage(city)" Class="city-image" Loading="lazy" />
+                                    @if (weatherCache.ContainsKey(city))
+                                    {
+                                        var weather = weatherCache[city];
+                                        <div class="weather-info">
+                                            <div class="city-name">@city</div>
+                                            @if (!string.IsNullOrEmpty(weather.Icon))
+                                            {
+                                                <MudImage Src="@($"https://openweathermap.org/img/wn/{weather.Icon}@2x.png")"
+                                                          Width="25" Height="25"
+                                                          Alt="@weather.Description"
+                                                          Title="@weather.Description"
+                                                          Class="mx-auto" />
+                                            }
+                                            <div class="temp">@($"{weather.Temp:F1}°C")</div>
+                                            <div class="desc">@weather.Description</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Secondary" Class="mx-auto" />
+                                    }
+                                </div>
+                            </div>
+                        </MudCard>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+        else
+        {
+            <MudText Color="Color.Default" Align="Align.Center">No recent searches found.</MudText>
+        }
+    </MudPaper>
+</div>
+
+@code {
+    private List<string> favoriteCities;
+    private List<string> recentCities;
+    private Dictionary<string, string> cityImages = new();
+    private Dictionary<string, WeatherData> weatherCache = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            favoriteCities = await UserCityService.GetFavoriteCitiesAsync();
+            recentCities = await UserCityService.GetRecentCitiesAsync();
+
+            await LoadCityImages(favoriteCities);
+            await LoadCityImages(recentCities);
+            await LoadWeatherData(favoriteCities.Concat(recentCities).Distinct().ToList());
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading cities: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task LoadCityImages(IEnumerable<string> cities)
+    {
+        foreach (var city in cities)
+        {
+            if (!cityImages.ContainsKey(city))
+            {
+                var img = await UnsplashService.GetCityImageUrlAsync(city);
+                cityImages[city] = img ?? "https://via.placeholder.com/400x200?text=No+Image";
+            }
+        }
+    }
+
+    private async Task LoadWeatherData(IEnumerable<string> cities)
+    {
+        foreach (var city in cities)
+        {
+            if (!weatherCache.ContainsKey(city))
+            {
+                try
+                {
+                    var weather = await WeatherService.GetCurrentWeatherAsync(city);
+                    if (weather != null)
+                        weatherCache[city] = weather;
+                }
+                catch { }
+            }
+        }
+    }
+
+    private string GetCityImage(string city) =>
+        cityImages.TryGetValue(city, out var img) ? img : "https://via.placeholder.com/400x200?text=No+Image";
+
+    private async Task GetWeatherAndNavigate(string city)
+    {
+        try
+        {
+            await UserCityService.AddRecentCityAsync(city);
+            Navigation.NavigateTo($"/weather?city={Uri.EscapeDataString(city)}", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Navigation failed: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task DeleteFavorite(string city)
+    {
+        try
+        {
+            await UserCityService.DeleteFavoriteCityAsync(city);
+            favoriteCities.Remove(city);
+            Snackbar.Add($"{city} removed from favorites", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error deleting favorite: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task DeleteRecent(string city)
+    {
+        try
+        {
+            await UserCityService.DeleteRecentCityAsync(city);
+            recentCities.Remove(city);
+            Snackbar.Add($"{city} removed from recent searches", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error deleting recent city: {ex.Message}", Severity.Error);
+        }
+    }
+}

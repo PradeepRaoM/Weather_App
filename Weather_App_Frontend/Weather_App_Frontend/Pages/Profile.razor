@@ -1,0 +1,210 @@
+@page "/profile"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Components.Forms
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject CustomAuthStateProvider CustomAuthStateProvider
+@inject IHttpClientFactory HttpClientFactory
+@inject SupabaseJsInterop SupabaseJsInterop
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudGrid>
+        <MudItem xs="12">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                    <MudStack>
+                        <MudText Typo="Typo.h5">Welcome, @username</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Manage your account settings</MudText>
+                    </MudStack>
+
+                    <MudAvatar Size="Size.Large" Class="cursor-pointer" @onclick="TriggerFileInput">
+                        @if (!string.IsNullOrWhiteSpace(avatarUrl))
+                        {
+                            <img src="@avatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Person" />
+                        }
+                    </MudAvatar>
+
+                    <InputFile id="avatarUpload" style="display:none;" OnChange="UploadAvatar" @ref="avatarInput" />
+                </MudStack>
+
+                <MudStack Row="true" Spacing="2" Class="mt-2">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="@TriggerFileInput">
+                        Upload New
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete" OnClick="@DeleteAvatar" Disabled="@string.IsNullOrWhiteSpace(avatarUrl)">
+                        Delete Avatar
+                    </MudButton>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack>
+                    <MudText Typo="Typo.h6">Account Information</MudText>
+                    <MudDivider Class="my-2" />
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">Username</MudText>
+                    <MudText Typo="Typo.body1">@username</MudText>
+
+                    <MudText Typo="Typo.body2" Class="mt-4" Color="Color.Secondary">Email</MudText>
+                    <MudText Typo="Typo.body1">@email</MudText>
+
+                    
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudPaper Elevation="3" Class="pa-4">
+                <MudStack>
+                    <MudText Typo="Typo.h6">Recent Activity</MudText>
+                    <MudDivider Class="my-2" />
+
+                    <MudList>
+                        <MudListItem Icon="@Icons.Material.Filled.History">
+                            <MudText Typo="Typo.body1">Last Login</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@DateTime.Now.ToString("MMM dd, yyyy HH:mm")</MudText>
+                        </MudListItem>
+                        <MudListItem Icon="@Icons.Material.Filled.LocationOn">
+                            <MudText Typo="Typo.body1">Last Location</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@recentCity</MudText>
+                        </MudListItem>
+                    </MudList>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+</MudContainer>
+
+
+@code {
+    public class UploadResult
+    {
+        public bool Success { get; set; }
+        public string? Message { get; set; }
+        public string? Url { get; set; }
+    }
+    private HttpClient AuthorizedClient => HttpClientFactory.CreateClient("AuthorizedClient");
+
+    private string username = "";
+    private string email = "";
+    private string? avatarUrl;
+    private string recentCity = "Loading...";
+    private InputFile? avatarInput;
+
+    private const string SupabaseUrl = "https://yvxxzrvwxloulfbkjxhn.supabase.co";
+    private const string Bucket = "avatars";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await CustomAuthStateProvider.GetTokenAsync();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        username = await JS.InvokeAsync<string>("localStorage.getItem", "username") ?? "";
+        email = await JS.InvokeAsync<string>("localStorage.getItem", "email") ?? "";
+        avatarUrl = await JS.InvokeAsync<string>("localStorage.getItem", "avatarUrl");
+
+        await LoadRecentCityAsync();
+    }
+
+    private async Task UploadAvatar(InputFileChangeEventArgs e)
+    {
+        if (e.File is null) return;
+
+        var token = await CustomAuthStateProvider.GetTokenAsync();
+        var extension = Path.GetExtension(e.File.Name);
+        var fileName = $"{Guid.NewGuid()}{extension}";
+        var path = fileName; // ? FIXED HERE
+
+        var result = await SupabaseJsInterop.UploadToSupabaseAsync("avatarUpload", Bucket, path, SupabaseUrl, token);
+        if (result.Success && !string.IsNullOrWhiteSpace(result.Url))
+        {
+            var updateRequest = new HttpRequestMessage(HttpMethod.Post, "https://localhost:7172/api/Avatar/update-avatar")
+            {
+                Content = JsonContent.Create(new
+                {
+                    Token = token,
+                    AvatarUrl = result.Url
+                })
+            };
+
+            updateRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+            var updateResponse = await AuthorizedClient.SendAsync(updateRequest);
+            if (updateResponse.IsSuccessStatusCode)
+            {
+                avatarUrl = result.Url;
+                await JS.InvokeVoidAsync("localStorage.setItem", "avatarUrl", avatarUrl);
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task DeleteAvatar()
+    {
+        if (string.IsNullOrWhiteSpace(avatarUrl)) return;
+
+        var token = await CustomAuthStateProvider.GetTokenAsync();
+        var filePath = avatarUrl?.Split("/storage/v1/object/public/avatars/").Last();
+        if (string.IsNullOrWhiteSpace(filePath)) return;
+
+        // ? Fixed JavaScript call here
+        var result = await JS.InvokeAsync<UploadResult>(
+            "supabaseInterop.deleteFromSupabase",
+            Bucket,
+            filePath,
+            SupabaseUrl,
+            token
+        );
+
+        if (result.Success)
+        {
+            var deleteRequest = new HttpRequestMessage(HttpMethod.Post, "https://localhost:7172/api/Avatar/update-avatar")
+            {
+                Content = JsonContent.Create(new
+                {
+                    Token = token,
+                    AvatarUrl = ""
+                })
+            };
+
+            deleteRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+            var deleteResponse = await AuthorizedClient.SendAsync(deleteRequest);
+            if (deleteResponse.IsSuccessStatusCode)
+            {
+                avatarUrl = null;
+                await JS.InvokeVoidAsync("localStorage.removeItem", "avatarUrl");
+                StateHasChanged();
+            }
+        }
+    }
+
+
+    private async Task LoadRecentCityAsync()
+    {
+        var token = await CustomAuthStateProvider.GetTokenAsync();
+        var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:7172/api/UserCity/recent");
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var response = await AuthorizedClient.SendAsync(request);
+        recentCity = response.IsSuccessStatusCode
+            ? await response.Content.ReadAsStringAsync()
+            : "Unavailable";
+    }
+
+    private async Task TriggerFileInput()
+    {
+        await JS.InvokeVoidAsync("eval", "document.querySelector('#avatarUpload').click()");
+    }
+}

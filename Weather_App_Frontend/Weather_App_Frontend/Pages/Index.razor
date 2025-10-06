@@ -1,0 +1,25 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navigation
+
+<AuthorizeView>
+    <Authorized>
+        @{
+            Navigation.NavigateTo("/login");
+        }
+    </Authorized>
+    <NotAuthorized>
+        @{
+            Navigation.NavigateTo("/register");
+        }
+    </NotAuthorized>
+</AuthorizeView>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Elevation="25" Class="pa-8">
+        <MudStack Spacing="4" AlignItems="AlignItems.Center">
+            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+            <MudText Typo="Typo.body1">Redirecting...</MudText>
+        </MudStack>
+    </MudPaper>
+</MudContainer> 

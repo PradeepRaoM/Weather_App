@@ -1,0 +1,364 @@
+@page "/weathermap"
+@using Weather_App_Frontend.Models
+@inject WeatherService WeatherService
+@inject UserCityService UserCityService
+@inject ISnackbar Snackbar
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<style>
+    /* Full-page container to hold background video and content */
+    .weather-page-container {
+        position: fixed;
+        top: 0;
+        left: 110px; /* Adjusted to leave 110px for navbar */
+        width: calc(100vw - 110px);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        box-sizing: border-box;
+    }
+
+    /* Background video styling from weather.razor */
+    .background-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+        z-index: -3;
+    }
+
+    .video-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: -2;
+    }
+
+    .bottom-blur-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60vh;
+        z-index: -1;
+        pointer-events: none;
+        backdrop-filter: blur(35px);
+        -webkit-backdrop-filter: blur(35px);
+        mask-image: linear-gradient(to top, rgba(0, 0, 0, 1.0) 30%, rgba(0, 0, 0, 0) 90%);
+        -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1.0) 30%, rgba(0, 0, 0, 0) 90%);
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Map container to hold heading and map */
+    .map-container {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 16px;
+        width: 100%;
+        max-width: 1250px;
+        box-sizing: border-box;
+    }
+
+    /* Map title/status */
+    .map-status {
+        color: #fff;
+        opacity: 0.9;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Map canvas */
+    #weatherMap {
+        position: relative;
+        left: 0; /* Removed -150px offset to align with navbar margin */
+        width: 1250px;
+        height: 550px;
+        margin: 0 auto;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        background: radial-gradient(1200px 600px at 50% -20%, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+                    linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: transform 220ms ease, box-shadow 220ms ease;
+        will-change: transform;
+    }
+    #weatherMap:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Button row */
+    .button-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        width: fit-content;
+        max-width: min(1200px, 92vw);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .button-row:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Layer buttons */
+    .layer-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+        cursor: pointer;
+        user-select: none;
+    }
+    .layer-button:hover {
+        background: rgba(255, 255, 255, 0.15) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+    .layer-button:active {
+        transform: translateY(0);
+    }
+
+    /* Responsive tweaks */
+    @@media (max-width: 1280px) {
+        .weather-page-container {
+            left: 110px;
+            width: calc(100vw - 110px);
+        }
+        #weatherMap {
+            left: 0;
+            width: min(1200px, 92vw);
+            height: clamp(320px, 60vh, 680px);
+        }
+        .map-container {
+            max-width: min(1200px, 92vw);
+        }
+    }
+    @@media (max-width: 768px) {
+        .weather-page-container {
+            left: 0;
+            width: 100vw;
+        }
+        #weatherMap {
+            width: 94vw;
+            height: clamp(300px, 54vh, 560px);
+        }
+        .layer-button {
+            padding: 7px 12px;
+            font-size: 0.85rem;
+        }
+    }
+    @@media (max-width: 480px) {
+        .weather-page-container {
+            left: 0;
+            width: 100vw;
+        }
+        #weatherMap {
+            width: 94vw;
+            height: clamp(280px, 50vh, 520px);
+        }
+        .button-row {
+            gap: 8px;
+            padding: 8px 10px;
+        }
+        .layer-button {
+            padding: 6px 10px;
+            font-size: 0.82rem;
+        }
+    }
+</style>
+
+<div class="weather-page-container">
+    <video class="background-video" autoplay muted loop playsinline>
+        <source src="videos/black.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="video-container">
+        <div class="bottom-blur-overlay"></div>
+    </div>
+
+    <div class="map-container">
+        <MudText Typo="Typo.h6" Class="map-status">
+            <MudIcon Icon="@Icons.Filled.Map" Style="color:#4caf50;" />
+            Interactive Weather Map
+        </MudText>
+
+        @if (isLoading)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+        }
+        else if (weatherData != null && isMapVisible)
+        {
+            <div id="weatherMap"></div>
+
+            <div class="button-row">
+                <MudButton Class="layer-button" OnClick="@(() => ChangeLayer("clouds_new"))">
+                    <MudIcon Icon="@Icons.Material.Filled.Cloud" Size="Size.Small" />
+                    Clouds
+                </MudButton>
+                <MudButton Class="layer-button" OnClick="@(() => ChangeLayer("precipitation_new"))">
+                    <MudIcon Icon="@Icons.Material.Filled.WaterDrop" Size="Size.Small" />
+                    Precipitation
+                </MudButton>
+                <MudButton Class="layer-button" OnClick="@(() => ChangeLayer("temp_new"))">
+                    <MudIcon Icon="@Icons.Material.Filled.Thermostat" Size="Size.Small" />
+                    Temperature
+                </MudButton>
+                <MudButton Class="layer-button" OnClick="@(() => ChangeLayer("wind_new"))">
+                    <MudIcon Icon="@Icons.Material.Filled.Air" Size="Size.Small" />
+                    Wind
+                </MudButton>
+            </div>
+        }
+        else
+        {
+            <MudText Class="map-status">
+                Unable to load weather map. Please try searching for a city in the weather dashboard.
+            </MudText>
+        }
+    </div>
+</div>
+
+@code {
+    private WeatherData weatherData;
+    private string selectedLayer = "clouds_new";
+    private string apiKey = "f37aab4d8800ecdd5bf935c91373226d";
+    private bool mapInitialized = false;
+    private bool isMapVisible => weatherData != null;
+    private bool isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            // Try to get the most recent city from UserCityService
+            var recentCities = await UserCityService.GetRecentCitiesAsync();
+            string city = recentCities?.FirstOrDefault() ?? "London"; // Fallback to London if no recent city
+
+            await LoadWeatherData(city);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading recent city: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadWeatherData(string city)
+    {
+        try
+        {
+            weatherData = await WeatherService.GetCurrentWeatherAsync(city);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error fetching weather for {city}: {ex.Message}", Severity.Error);
+            weatherData = null;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (isMapVisible && !mapInitialized)
+        {
+            await Task.Delay(100);
+            const int maxAttempts = 10;
+            const int delayMs = 300;
+            int attempts = 0;
+            bool exists = false;
+
+            while (!exists && attempts < maxAttempts)
+            {
+                try
+                {
+                    exists = await JS.InvokeAsync<bool>("checkMapContainerExists");
+                }
+                catch
+                {
+                    break;
+                }
+
+                if (!exists)
+                {
+                    await Task.Delay(delayMs);
+                    attempts++;
+                }
+            }
+
+            if (exists && weatherData != null)
+            {
+                try
+                {
+                    await JS.InvokeVoidAsync("initializeMap", apiKey, selectedLayer, weatherData.Coordinates.Lat, weatherData.Coordinates.Lon);
+                    mapInitialized = true;
+                }
+                catch (Exception ex)
+                {
+                    Snackbar.Add($"Error initializing map: {ex.Message}", Severity.Error);
+                }
+            }
+        }
+    }
+
+    private async Task ChangeLayer(string layer)
+    {
+        selectedLayer = layer;
+
+        if (!mapInitialized)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("changeOverlay", layer, apiKey);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error changing map layer: {ex.Message}", Severity.Error);
+        }
+    }
+}
